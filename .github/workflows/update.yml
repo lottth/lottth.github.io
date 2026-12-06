@@ -1,0 +1,80 @@
+# Checks each lottery for a new draw, rebuilds data.js when one appears,
+# and publishes the site to GitHub Pages (Settings > Pages > Source: GitHub Actions).
+name: update-lotto
+
+on:
+  schedule:
+    # Times are UTC; Thailand is UTC+7.
+    - cron: '0 1 * * *'     # 08:00: Hanoi (its data source fills in overnight)
+    - cron: '0 10 * * *'    # 17:00: Thai lottery, GSB and BAAC on draw days
+    - cron: '30 14 * * *'   # 21:30: Lao, Monday to Friday
+  workflow_dispatch:        # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-lotto
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: windows-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check each lottery for a new draw
+        id: check
+        if: github.event_name != 'push'
+        shell: bash
+        run: |
+          changed=false
+          for id in thai lao hanoi gsb baac; do
+            file="data-src/$id.json"
+            known=$(python -c "import json,sys; print(max(r['date'] for r in json.load(open(sys.argv[1], encoding='utf-8-sig'))))" "$file")
+            out=$(powershell -NoProfile -ExecutionPolicy Bypass -File "tools/update_$id.ps1" -OutFile "$file" -KnownLatest "$known" 2>&1) || true
+            echo "$id: $out"
+            case "$out" in *UPDATED*) changed=true ;; esac
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild data.js and save it
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        run: |
+          python tools/build_data.py data-src data.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data-src data.js
+          git commit -m "Update lottery results"
+          git push
+
+  deploy:
+    needs: update
+    if: github.event_name != 'schedule' || needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Collect the site files
+        run: |
+          mkdir _site
+          cp index.html lotto.css lotto.js data.js _site/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
