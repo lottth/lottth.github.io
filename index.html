@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สถิติหวย 5 ประเภท</title>
+<meta name="description" content="ผลล่าสุด ตัวสุ่มเลขตามสถิติ และสถิติย้อนหลังของหวยไทย หวยลาว หวยฮานอย สลากออมสิน และสลาก ธ.ก.ส.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="สถิติหวย 5 ประเภท">
+<meta property="og:description" content="ผลล่าสุด ตัวสุ่มเลขตามสถิติ และสถิติย้อนหลังของหวยไทย หวยลาว หวยฮานอย สลากออมสิน และสลาก ธ.ก.ส.">
+<meta property="og:locale" content="th_TH">
+<meta name="theme-color" content="#ae151c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lotto.css">
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<p class="brand">สถิติหวย <span>ผลล่าสุด · ตัวสุ่มเลข · สถิติย้อนหลัง</span></p>
+<nav class="tabs" aria-label="เลือกประเภทหวย">
+<button type="button" data-tab="thai">หวยไทย</button>
+<button type="button" data-tab="lao">หวยลาว</button>
+<button type="button" data-tab="hanoi">หวยฮานอย</button>
+<button type="button" data-tab="gsb">สลากออมสิน</button>
+<button type="button" data-tab="baac">สลาก ธ.ก.ส.</button>
+</nav>
+</div>
+</header>
+<main>
+<section class="pane" id="p-thai" hidden><p class="loading">กำลังโหลดข้อมูล…</p></section>
+<section class="pane" id="p-lao" hidden><p class="loading">กำลังโหลดข้อมูล…</p></section>
+<section class="pane" id="p-hanoi" hidden><p class="loading">กำลังโหลดข้อมูล…</p></section>
+<section class="pane" id="p-gsb" hidden><p class="loading">กำลังโหลดข้อมูล…</p></section>
+<section class="pane" id="p-baac" hidden><p class="loading">กำลังโหลดข้อมูล…</p></section>
+<noscript><p>หน้านี้ต้องเปิด JavaScript จึงจะแสดงผลได้</p></noscript>
+</main>
+<footer class="foot">
+<div class="foot-in">
+<p>สถิติทุกหน้าใช้ดูย้อนหลังเท่านั้น ไม่ได้ช่วยทำนายผลงวดถัดไป การออกรางวัลแต่ละงวดให้ทุกเลขมีโอกาสเท่ากัน ตัวสุ่มในหน้านี้จึงทำให้เลือกเลขสนุกขึ้นเท่านั้น ไม่ได้เพิ่มโอกาสถูกรางวัล</p>
+<p class="muted" id="updated-line"></p>
+</div>
+</footer>
+<script src="data.js"></script>
+<script src="lotto.js"></script>
+</body>
+</html>
