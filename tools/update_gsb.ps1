@@ -65,6 +65,12 @@ foreach ($d in $d100) { $plan += [pscustomobject]@{ date = $d; slug = 'salak-1ye
 foreach ($d in $d20) { if ([string]::CompareOrdinal($d, $start100) -lt 0) { $plan += [pscustomobject]@{ date = $d; slug = 'salak-1year'; unit = 20 } } }
 $plan = @($plan | Sort-Object date -Descending | Select-Object -First $Count)
 
+# Thai prize labels built from character codes so the script reads the same under any code page
+# (Windows PowerShell 5.1 reads a script without a BOM in the system code page).
+$rankFirst = [string]([char]0x0e2d + [char]0x0e31 + [char]0x0e19 + [char]0x0e14 + [char]0x0e31 + [char]0x0e1a + [char]0x0e17 + [char]0x0e35 + [char]0x0e48 + ' 1')  # first prize
+$rankLast4 = [string]([char]0x0e40 + [char]0x0e25 + [char]0x0e02 + [char]0x0e17 + [char]0x0e49 + [char]0x0e32 + [char]0x0e22 + ' 4 ' + [char]0x0e15 + [char]0x0e31 + [char]0x0e27)  # last 4 digits
+$rankLast3 = [string]([char]0x0e40 + [char]0x0e25 + [char]0x0e02 + [char]0x0e17 + [char]0x0e49 + [char]0x0e32 + [char]0x0e22 + ' 3 ' + [char]0x0e15 + [char]0x0e31 + [char]0x0e27)  # last 3 digits
+
 $rows = @()
 foreach ($p in $plan) {
   $dt = [datetime]::ParseExact($p.date, 'yyyy-MM-dd', $null)
@@ -72,11 +78,11 @@ foreach ($p in $plan) {
   $first = $null; $round = ''; $l4 = @(); $l3 = ''
   foreach ($it in $data.items) {
     $res = @($it.lotteryResults)
-    if ($it.rank -eq 'อันดับที่ 1') {
+    if ($it.rank -eq $rankFirst) {
       $m = [regex]::Match([string]$res[0], '^(.*\S)\s+(\d{7})$')
       if ($m.Success) { $round = $m.Groups[1].Value; $first = $m.Groups[2].Value }
-    } elseif ($it.rank -eq 'เลขท้าย 4 ตัว') { $l4 = @($res | ForEach-Object { [string]$_ }) }
-    elseif ($it.rank -eq 'เลขท้าย 3 ตัว') { $l3 = [string]$res[0] }
+    } elseif ($it.rank -eq $rankLast4) { $l4 = @($res | ForEach-Object { [string]$_ }) }
+    elseif ($it.rank -eq $rankLast3) { $l3 = [string]$res[0] }
   }
   if (-not $first -or $l4.Count -lt 1) { throw "Incomplete GSB result for $($p.slug) $($p.date)" }
   $rows += [pscustomobject][ordered]@{
